@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- the clipboard and selection previews stopped updating after another tool window was hidden
+
 ## 1.9.0 - 2026-07-18
 
 ### Changed

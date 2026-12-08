@@ -86,6 +86,9 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
     private var selectedText: String? = null
     private var clipboard: String? = null
 
+    /** `true` while the tool window is visible and follows the editor selection and the clipboard. */
+    private var isTrackingChanges = false
+
     private lateinit var tabPane: JBTabbedPane
     private lateinit var tabs: List<Tab>
 
@@ -162,7 +165,12 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
         }
     }
 
-    override fun toolWindowShown(toolWindow: ToolWindow) {
+    private fun startTrackingChanges(toolWindow: ToolWindow) {
+        if (isTrackingChanges) {
+            return
+        }
+        isTrackingChanges = true
+
         if (editorFile == null) {
             updateEditorFile(FileEditorManager.getInstance(toolWindow.project).selectedTextEditor?.virtualFile)
         }
@@ -178,13 +186,30 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
         copyPasteManager.addContentChangedListener(clipBoardContentChangedListener, toolWindow.disposable)
     }
 
+    private fun stopTrackingChanges() {
+        if (!isTrackingChanges) {
+            return
+        }
+        isTrackingChanges = false
+
+        updateSelectionModel(null)
+        copyPasteManager.removeContentChangedListener(clipBoardContentChangedListener)
+    }
+
+    override fun toolWindowShown(toolWindow: ToolWindow) {
+        // the listener gets the events of all tool windows of the project
+        if (toolWindow.id == TOOL_WINDOW_ID) {
+            startTrackingChanges(toolWindow)
+        }
+    }
+
     override fun stateChanged(
         toolWindowManager: ToolWindowManager,
         changeType: ToolWindowManagerListener.ToolWindowManagerEventType
     ) {
-        if (changeType == HideToolWindow) {
-            updateSelectionModel(null)
-            copyPasteManager.removeContentChangedListener(clipBoardContentChangedListener)
+        // the event does not name the hidden tool window, so check the own tool window
+        if (changeType == HideToolWindow && toolWindowManager.getToolWindow(TOOL_WINDOW_ID)?.isVisible == false) {
+            stopTrackingChanges()
         }
     }
 
@@ -549,6 +574,11 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
         }
 
         validateVariables() // manually trigger validation after toolwindow creation
+
+        // a tool window that is visible at startup gets its content after the "shown" event
+        if (toolWindow.isVisible) {
+            startTrackingChanges(toolWindow)
+        }
     }
 
     private fun getVariablesData(): String {
@@ -704,5 +734,10 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
         }
 
         switchToTab(RESULT)
+    }
+
+    companion object {
+        /** The id of the tool window in `plugin.xml`. */
+        private const val TOOL_WINDOW_ID = "Quick Jinja"
     }
 }
