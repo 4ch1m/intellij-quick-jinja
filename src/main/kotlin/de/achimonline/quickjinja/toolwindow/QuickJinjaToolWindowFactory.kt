@@ -129,7 +129,13 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
     }
 
     private val clipBoardContentChangedListener =
-        ContentChangedListener { _, newTransferable -> updateClipboardContent(newTransferable?.getTransferData(DataFlavor.stringFlavor) as String?) }
+        ContentChangedListener { _, newTransferable ->
+            // the clipboard can hold other content than text, for example an image
+            val newText = newTransferable
+                ?.takeIf { it.isDataFlavorSupported(DataFlavor.stringFlavor) }
+                ?.getTransferData(DataFlavor.stringFlavor) as String?
+            updateClipboardContent(newText)
+        }
 
     private fun updateEditorFile(virtualFile: VirtualFile?) {
         editorFile = virtualFile
@@ -182,7 +188,7 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
             selectionModel = initialSelectionModel
         }
 
-        updateClipboardContent(copyPasteManager.contents?.getTransferData(DataFlavor.stringFlavor) as String?)
+        updateClipboardContent(copyPasteManager.getContents<String>(DataFlavor.stringFlavor))
         copyPasteManager.addContentChangedListener(clipBoardContentChangedListener, toolWindow.disposable)
     }
 
@@ -565,7 +571,7 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
             }
         }
 
-        val currentClipboard: String? = CopyPasteManager.getInstance().contents?.getTransferData(DataFlavor.stringFlavor) as String?
+        val currentClipboard: String? = CopyPasteManager.getInstance().getContents(DataFlavor.stringFlavor)
 
         if (currentClipboard.isNullOrBlank()) {
             templateClipboardPreview.setText(message("toolwindow.template.source.clipboard.empty"), Type.WARNING)
