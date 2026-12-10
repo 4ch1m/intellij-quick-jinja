@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- the clipboard and selection previews stopped updating after another tool window was hidden
+- an error when the clipboard holds content other than text, for example an image
+
 ## 1.9.0 - 2026-07-18
 
 ### Changed
