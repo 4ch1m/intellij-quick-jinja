@@ -86,8 +86,7 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
     private var selectedText: String? = null
     private var clipboard: String? = null
 
-    /** `true` while the tool window is visible and follows the editor selection and the clipboard. */
-    private var isTrackingChanges = false
+    private var isTrackingChanges = false // `true` while the tool window is visible and follows the editor selection and the clipboard.
 
     private lateinit var tabPane: JBTabbedPane
     private lateinit var tabs: List<Tab>
@@ -175,6 +174,7 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
         if (isTrackingChanges) {
             return
         }
+
         isTrackingChanges = true
 
         if (editorFile == null) {
@@ -196,6 +196,7 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
         if (!isTrackingChanges) {
             return
         }
+
         isTrackingChanges = false
 
         updateSelectionModel(null)
@@ -623,7 +624,7 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
                 parsers.firstNotNullOf { parser ->
                     parser.parse(variablesData)
                 }
-            } catch(nse: NoSuchElementException) {
+            } catch(_: NoSuchElementException) {
                 variablesStatusIcon.icon = StatusIcon.ERROR.value
                 return false
             }
@@ -643,7 +644,7 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
             parsers.firstNotNullOf { parser ->
                 parser.parseAndSave(variablesData)
             }
-        } catch(nse: NoSuchElementException) {
+        } catch(_: NoSuchElementException) {
             null
         }
     }
@@ -743,7 +744,6 @@ class QuickJinjaToolWindowFactory: ToolWindowFactory, ToolWindowManagerListener,
     }
 
     companion object {
-        /** The id of the tool window in `plugin.xml`. */
-        private const val TOOL_WINDOW_ID = "Quick Jinja"
+        private const val TOOL_WINDOW_ID = "Quick Jinja" // The id of the tool window in `plugin.xml`.
     }
 }

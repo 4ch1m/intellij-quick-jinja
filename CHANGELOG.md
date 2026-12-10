@@ -2,10 +2,18 @@
 
 ## Unreleased
 
+## 1.10.0 - 2026-12-10
+
 ### Fixed
 
 - the clipboard and selection previews stopped updating after another tool window was hidden
 - an error when the clipboard holds content other than text, for example an image
+
+### Changed
+
+- minor code improvements
+- Gradle-wrapper update
+- dependency updates
 
 ## 1.9.0 - 2026-07-18
 

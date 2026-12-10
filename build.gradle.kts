@@ -8,10 +8,10 @@ group = property("pluginGroup")
 version = property("pluginVersion")
 
 plugins {
-    id("org.jetbrains.kotlin.jvm") version "2.4.10"
-    id("org.jetbrains.intellij.platform") version "2.18.1"
+    id("org.jetbrains.kotlin.jvm") version "2.5.0"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
     id("org.jetbrains.changelog") version "2.5.0"
-    id("com.github.ben-manes.versions") version "0.54.0"
+    id("io.github.ben-manes.versions") version "0.67.0"
 }
 
 repositories {
@@ -31,8 +31,8 @@ dependencies {
         testFramework(TestFrameworkType.Platform)
     }
 
-    implementation("com.google.code.gson:gson:2.14.0")
-    implementation("org.yaml:snakeyaml:2.6")
+    implementation("com.google.code.gson:gson:2.15.0")
+    implementation("org.yaml:snakeyaml:2.7")
 
     testImplementation(kotlin("test"))
 
@@ -94,6 +94,8 @@ changelog {
 
 tasks {
     dependencyUpdates {
+        outputFormatter = "json"
+
         rejectVersionIf {
             (
                 listOf("RELEASE", "FINAL", "GA").any { candidate.version.uppercase().contains(it) }
